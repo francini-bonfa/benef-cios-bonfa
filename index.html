@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitação de Benefícios · Bonfa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --amarelo:    #f4af23;
+      --amarelo-dk: #c9880a;
+      --bordo:      #580800;
+      --vermelho:   #8a1812;
+      --creme:      #f1e1cd;
+      --creme-dk:   #e8d0b4;
+      --branco:     #ffffff;
+      --texto:      #1a0a00;
+      --muted:      #7a5a44;
+      --radius:     14px;
+    }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--creme);
+      color: var(--texto);
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      background: var(--amarelo);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .geo-pattern {
+      position: absolute;
+      top: 0; right: 0;
+      width: 260px;
+      height: 100%;
+      opacity: .18;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 6px;
+      padding: 12px;
+    }
+    .geo-pattern span { background: var(--bordo); display: block; }
+    .geo-pattern span:nth-child(3n)  { background: var(--vermelho); }
+    .geo-pattern span:nth-child(5n)  { background: transparent; }
+    .geo-pattern span:nth-child(7n)  { clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .geo-pattern span:nth-child(11n) { clip-path: polygon(50% 0%, 100% 100%, 0% 100%); }
+
+    .header-inner {
+      position: relative;
+      z-index: 1;
+      padding: 36px 32px 32px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .brand-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .brand-name  { font-size: 28px; font-weight: 900; color: var(--bordo); letter-spacing: -.01em; line-height: 1; }
+    .brand-divider { width: 28px; height: 3px; background: var(--bordo); margin: 3px auto; }
+    .brand-sub   { font-size: 9px; font-weight: 700; letter-spacing: .25em; color: var(--bordo); text-transform: uppercase; display: block; }
+    .header-inner h1 { font-size: 22px; font-weight: 700; color: var(--bordo); line-height: 1.3; }
+    .header-inner p  { margin-top: 6px; font-size: 13.5px; color: var(--bordo); opacity: .75; max-width: 420px; line-height: 1.6; }
+    .header-stripe   { height: 8px; background: var(--bordo); }
+
+    /* ── Layout ── */
+    .content {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 28px 16px 0;
+    }
+
+    /* ── Card principal ── */
+    .card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      border: 2px solid var(--creme-dk);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(88,8,0,.07);
+    }
+
+    /* ── Identificação ── */
+    .id-section {
+      padding: 24px 28px;
+      border-bottom: 2px solid var(--creme-dk);
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--vermelho);
+      margin-bottom: 8px;
+    }
+    .id-section input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--creme-dk);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--texto);
+      background: var(--creme);
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    .id-section input[type="text"]:focus {
+      border-color: var(--amarelo);
+      background: var(--branco);
+    }
+
+    /* ── Benefit toggle row ── */
+    .benefit-toggle {
+      padding: 20px 28px;
+      border-bottom: 2px solid var(--creme-dk);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .benefit-toggle:hover  { background: #fffbf3; }
+    .benefit-toggle.last   { border-bottom: none; }
+
+    .toggle-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px; height: 22px; min-width: 22px;
+      border: 2.5px solid var(--creme-dk);
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 2px;
+      transition: background .2s, border-color .2s;
+      position: relative;
+      background: var(--creme);
+    }
+    .toggle-checkbox:checked { background: var(--amarelo); border-color: var(--amarelo-dk); }
+    .toggle-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px; top: 1px;
+      width: 8px; height: 13px;
+      border: 2.5px solid var(--bordo);
+      border-top: none; border-left: none;
+      transform: rotate(42deg);
+    }
+
+    .toggle-label strong { font-size: 15px; font-weight: 700; color: var(--bordo); display: block; }
+    .toggle-label span   { font-size: 12.5px; color: var(--muted); margin-top: 3px; display: block; }
+
+    /* ── Benefit detail panel ── */
+    .benefit-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1), opacity .3s;
+      opacity: 0;
+    }
+    .benefit-panel.open { max-height: 900px; opacity: 1; }
+
+    .benefit-panel-inner {
+      padding: 4px 28px 26px;
+      border-top: 2px dashed var(--creme-dk);
+      background: #fffbf3;
+    }
+
+    /* ── Period badge ── */
+    .period-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bordo);
+      color: var(--amarelo);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      margin: 18px 0 20px;
+    }
+
+    /* ── Value options ── */
+    .sublabel {
+      font-size: 11px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--vermelho);
+      margin-bottom: 10px; display: block;
+    }
+    .value-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .value-options input[type="radio"] { display: none; }
+    .value-options label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 18px;
+      border: 2px solid var(--creme-dk);
+      border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+      background: var(--branco);
+      min-width: 80px;
+    }
+    .value-options input[type="radio"]:checked + label {
+      background: var(--amarelo);
+      border-color: var(--amarelo-dk);
+      color: var(--bordo);
+    }
+    .value-options label:hover { border-color: var(--amarelo); color: var(--bordo); }
+
+    /* ── Check rows ── */
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 14px 16px; margin-bottom: 12px; border-radius: 10px;
+    }
+    .check-row.assid-row   { background: var(--creme); border: 2px solid var(--creme-dk); }
+    .check-row.consent-row { background: #fdf5e6; border: 2px solid #e8c87a; }
+
+    .check-row input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 19px; height: 19px; min-width: 19px;
+      border: 2px solid var(--creme-dk);
+      border-radius: 5px;
+      cursor: pointer; margin-top: 2px;
+      transition: background .2s, border-color .2s;
+      position: relative; background: var(--branco);
+    }
+    .check-row input[type="checkbox"]:checked { background: var(--bordo); border-color: var(--bordo); }
+    .check-row input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 0px;
+      width: 7px; height: 12px;
+      border: 2px solid #fff;
+      border-top: none; border-left: none;
+      transform: rotate(42deg);
+    }
+    .check-row p { font-size: 13px; color: var(--texto); line-height: 1.55; }
+    .check-row p strong { color: var(--bordo); font-weight: 700; }
+
+    /* ── Errors ── */
+    .error-msg {
+      color: var(--vermelho); font-size: 11.5px; font-weight: 600;
+      margin-top: 6px; display: none; letter-spacing: .02em;
+    }
+
+    /* ── Submit ── */
+    .submit-area { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+    .btn-submit {
+      width: 100%; padding: 16px;
+      background: var(--bordo); color: var(--amarelo);
+      border: none; border-radius: var(--radius);
+      font-family: inherit; font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: background .2s, transform .1s;
+      letter-spacing: .06em; text-transform: uppercase;
+      box-shadow: 0 2px 12px rgba(88,8,0,.2);
+    }
+    .btn-submit:hover  { background: var(--vermelho); }
+    .btn-submit:active { transform: scale(.99); }
+    .btn-submit:disabled { background: var(--creme-dk); color: var(--muted); cursor: not-allowed; box-shadow: none; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bordo); color: var(--amarelo);
+      padding: 13px 24px; border-radius: 10px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      letter-spacing: .04em; box-shadow: 0 4px 20px rgba(0,0,0,.25);
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s, transform .3s;
+      white-space: nowrap; z-index: 999;
+    }
+    .toast.error { background: var(--vermelho); color: #fff; }
+    .toast.show  { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      .header-inner { padding: 28px 20px 24px; }
+      .id-section, .benefit-toggle, .benefit-panel-inner { padding-left: 18px; padding-right: 18px; }
+      .header-inner h1 { font-size: 19px; }
+      .geo-pattern { width: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .benefit-panel { transition: none; } }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div class="geo-pattern" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="header-inner">
+      <div class="brand-badge">
+        <div>
+          <div class="brand-name">BONFA</div>
+          <div class="brand-divider"></div>
+          <span class="brand-sub">Sempre</span>
+        </div>
+      </div>
+      <h1>Solicitação de Benefícios</h1>
+      <p>Selecione os benefícios que deseja solicitar para o período vigente. Você pode solicitar um ou ambos.</p>
+    </div>
+  </header>
+  <div class="header-stripe"></div>
+
+  <div class="content">
+    <div class="card">
+
+      <!-- Identificação -->
+      <div class="id-section">
+        <label class="field-label" for="nome">Nome completo <span style="color:var(--vermelho)">*</span></label>
+        <input type="text" id="nome" placeholder="Seu nome completo" autocomplete="name" />
+        <p class="error-msg" id="nome-error">Informe seu nome completo.</p>
+      </div>
+
+      <!-- Conta Assinada -->
+      <div>
+        <div class="benefit-toggle" onclick="toggleBeneficio('conta')">
+          <input type="checkbox" class="toggle-checkbox" id="chk-conta"
+            onchange="toggleBeneficio('conta')" onclick="event.stopPropagation()" />
+          <div class="toggle-label">
+            <strong>Conta Assinada</strong>
+            <span>Saldo de R$ 100 a R$ 300 no cartão de consumo, descontado em folha.</span>
+          </div>
+        </div>
+        <div class="benefit-panel" id="panel-conta">
+          <div class="benefit-panel-inner">
+            <div class="period-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              Vigência: dia 21 do mês atual ao dia 20 do mês seguinte
+            </div>
+            <span class="sublabel">Valor desejado <span style="color:var(--vermelho)">*</span></span>
+            <div class="value-options">
+              <input type="radio" name="valor_conta" id="v100" value="100" /><label for="v100">R$ 100</label>
+              <input type="radio" name="valor_conta" id="v150" value="150" /><label for="v150">R$ 150</label>
+              <input type="radio" name="valor_conta" id="v200" value="200" /><label for="v200">R$ 200</label>
+              <input type="radio" name="valor_conta" id="v250" value="250" /><label for="v250">R$ 250</label>
+              <input type="radio" name="valor_conta" id="v300" value="300" /><label for="v300">R$ 300</label>
+            </div>
+            <p class="error-msg" id="valor-conta-error">Selecione um valor para a Conta Assinada.</p>
+            <div class="check-row consent-row" style="margin-top:4px">
+              <input type="checkbox" id="consent-conta" />
+              <p>Declaro que estou ciente de que o valor solicitado será <strong>descontado em folha de pagamento</strong> no mês subsequente ao uso do benefício.</p>
+            </div>
+            <p class="error-msg" id="consent-conta-error">Aceite o termo de desconto em folha para continuar.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adiantamento Salarial -->
+      <div>
+        <div class="benefit-toggle last" onclick="toggleBeneficio('adiantamento')">
+          <input type="checkbox" class="toggle-checkbox" id="chk-adiantamento"
+            onchange="toggleBeneficio('adiantamento')" onclick="event.stopPropagation()" />
+          <div class="toggle-label">
+            <strong>Adiantamento Salarial</strong>
+            <span>40% do salário base, sujeito à validação de assiduidade pelo RH.</span>
+          </div>
+        </div>
+        <div class="benefit-panel" id="panel-adiantamento">
+          <div class="benefit-panel-inner">
+            <div class="period-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              Fechamento de ponto: dia 21 do mês anterior ao dia 20 do mês atual
+            </div>
+            <div class="check-row assid-row">
+              <input type="checkbox" id="assiduidade" />
+              <p>Declaro que tive <strong>assiduidade plena no período de fechamento anterior</strong> — sem faltas ou atrasos registrados. Estou ciente de que essa informação será verificada pelo RH.</p>
+            </div>
+            <p class="error-msg" id="assiduidade-error">Confirme sua assiduidade para solicitar o adiantamento.</p>
+            <div class="check-row consent-row" style="margin-top:4px">
+              <input type="checkbox" id="consent-adiantamento" />
+              <p>Declaro que estou ciente de que o valor equivalente a <strong>40% do meu salário base</strong> será <strong>descontado em folha de pagamento</strong> no mês subsequente.</p>
+            </div>
+            <p class="error-msg" id="consent-adiantamento-error">Aceite o termo de desconto em folha para continuar.</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /card -->
+
+    <div class="submit-area" style="padding:0">
+      <button class="btn-submit" id="btn-enviar" onclick="enviarFormulario()">
+        Enviar solicitação →
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyjc_FmWCHkg5SmG7YQDRC522dIme3o8prYnBWYu4hU2SRyn68lFmchmxROv9dXqrEWQ/exec';
+
+    function toggleBeneficio(id) {
+      const chk   = document.getElementById('chk-' + id);
+      const panel = document.getElementById('panel-' + id);
+      if (document.activeElement !== chk) chk.checked = !chk.checked;
+      panel.classList.toggle('open', chk.checked);
+    }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type + ' show';
+      setTimeout(() => t.className = 'toast', 4000);
+    }
+
+    function setError(id, show) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? 'block' : 'none';
+    }
+
+    function validar() {
+      let ok = true;
+      const nome = document.getElementById('nome').value.trim();
+      setError('nome-error', !nome);
+      if (!nome) ok = false;
+
+      const contaSel  = document.getElementById('chk-conta').checked;
+      const adiantSel = document.getElementById('chk-adiantamento').checked;
+
+      if (!contaSel && !adiantSel) {
+        showToast('Selecione ao menos um benefício.', 'error');
+        ok = false;
+      }
+
+      if (contaSel) {
+        const valor = document.querySelector('input[name="valor_conta"]:checked');
+        setError('valor-conta-error', !valor);
+        if (!valor) ok = false;
+        const cc = document.getElementById('consent-conta').checked;
+        setError('consent-conta-error', !cc);
+        if (!cc) ok = false;
+      }
+
+      if (adiantSel) {
+        const assid = document.getElementById('assiduidade').checked;
+        setError('assiduidade-error', !assid);
+        if (!assid) ok = false;
+        const ca = document.getElementById('consent-adiantamento').checked;
+        setError('consent-adiantamento-error', !ca);
+        if (!ca) ok = false;
+      }
+
+      return ok;
+    }
+
+    async function enviarFormulario() {
+      if (!validar()) return;
+
+      const btn = document.getElementById('btn-enviar');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+
+      const nome      = document.getElementById('nome').value.trim();
+      const contaSel  = document.getElementById('chk-conta').checked;
+      const adiantSel = document.getElementById('chk-adiantamento').checked;
+      const valorConta = contaSel
+        ? document.querySelector('input[name="valor_conta"]:checked')?.value : '';
+
+      const payload = {
+        timestamp:             new Date().toLocaleString('pt-BR'),
+        nome,
+        conta_assinada:        contaSel  ? 'Sim' : 'Não',
+        valor_conta:           valorConta ? `R$ ${valorConta}` : '-',
+        adiantamento_salarial: adiantSel ? 'Sim' : 'Não',
+      };
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        showToast('Solicitação enviada com sucesso! ✓', 'success');
+        setTimeout(() => location.reload(), 2500);
+      } catch (e) {
+        showToast('Erro ao enviar. Tente novamente.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Enviar solicitação →';
+      }
+    }
+  </script>
+</body>
+</html>
